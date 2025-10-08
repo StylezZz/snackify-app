@@ -1,84 +1,68 @@
-import { cookies } from 'next/headers';
-import { User } from './types';
-import { mockUsers } from '@/data/mockData';
+import { mockUsers, type User } from "./mock-data"
 
-export interface LoginCredentials {
-  email: string;
-  password: string;
-}
+export class AuthService {
+  private static instance: AuthService
+  private currentUser: User | null = null
 
-export interface AuthResult {
-  success: boolean;
-  user?: User;
-  error?: string;
-}
-
-// Contraseñas de prueba
-const validPasswords: { [key: string]: string } = {
-  'admin@cafeteria.edu': 'admin123',
-  'juan.perez@estudiante.edu': 'student123',
-  'ana.silva@estudiante.edu': 'student123'
-};
-
-export async function authenticate(credentials: LoginCredentials): Promise<AuthResult> {
-  const { email, password } = credentials;
-
-  // Simular delay de red
-  await new Promise(resolve => setTimeout(resolve, 500));
-
-  // Buscar usuario
-  const foundUser = mockUsers.find(u => u.email === email);
-
-  if (!foundUser) {
-    return {
-      success: false,
-      error: 'Usuario no encontrado'
-    };
+  private constructor() {
+    // Load user from localStorage on initialization
+    if (typeof window !== "undefined") {
+      const savedUser = localStorage.getItem("currentUser")
+      if (savedUser) {
+        this.currentUser = JSON.parse(savedUser)
+      }
+    }
   }
 
-  // Validar contraseña
-  if (validPasswords[email] !== password) {
-    return {
-      success: false,
-      error: 'Contraseña incorrecta'
-    };
+  static getInstance(): AuthService {
+    if (!AuthService.instance) {
+      AuthService.instance = new AuthService()
+    }
+    return AuthService.instance
   }
 
-  return {
-    success: true,
-    user: foundUser
-  };
-}
+  async login(email: string, password: string): Promise<{ success: boolean; user?: User; error?: string }> {
+    // Simulate API delay
+    await new Promise((resolve) => setTimeout(resolve, 1000))
 
-export async function setAuthCookie(user: User) {
-  const cookieStore = await cookies();
-  cookieStore.set('current_user', JSON.stringify(user), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: 60 * 60 * 24 * 7, // 7 días
-    path: '/',
-  });
-}
+    const user = mockUsers.find((u) => u.email === email)
 
-export async function removeAuthCookie() {
-  const cookieStore = await cookies();
-  cookieStore.delete('current_user');
-}
-
-export async function getCurrentUser(): Promise<User | null> {
-  try {
-    const cookieStore = await cookies();
-    const userCookie = cookieStore.get('current_user');
-    
-    if (!userCookie) {
-      return null;
+    if (!user) {
+      return { success: false, error: "Usuario no encontrado" }
     }
 
-    const user = JSON.parse(userCookie.value);
-    return user;
-  } catch (error) {
-    console.error('Error getting current user:', error);
-    return null;
+    // In a real app, you'd verify the password hash
+    // For demo purposes, any password works
+    if (password.length < 3) {
+      return { success: false, error: "Contraseña muy corta" }
+    }
+
+    this.currentUser = user
+    if (typeof window !== "undefined") {
+      localStorage.setItem("currentUser", JSON.stringify(user))
+    }
+
+    return { success: true, user }
+  }
+
+  logout(): void {
+    this.currentUser = null
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("currentUser")
+    }
+  }
+
+  getCurrentUser(): User | null {
+    return this.currentUser
+  }
+
+  isAuthenticated(): boolean {
+    return this.currentUser !== null
+  }
+
+  isAdmin(): boolean {
+    return this.currentUser?.role === "admin"
   }
 }
+
+export const authService = AuthService.getInstance()

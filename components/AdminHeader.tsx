@@ -1,146 +1,68 @@
-'use client';
+"use client"
 
-import { useState } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
-import Link from 'next/link';
-import { Coffee, LayoutDashboard, Receipt, Package, LogOut, Menu, X } from 'lucide-react';
-import { User } from '@/lib/types';
-import { toast } from 'sonner';
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { useAuth } from "@/contexts/AuthContext"
+import { useCart } from "@/contexts/CartContext"
+import { Coffee, LogOut, User, ShoppingCart } from "lucide-react"
 
-interface AdminHeaderProps {
-  user: User;
-}
-
-export default function AdminHeader({ user }: AdminHeaderProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  const handleLogout = async () => {
-    try {
-      const response = await fetch('/api/auth/logout', { method: 'POST' });
-      if (response.ok) {
-        toast.success('Sesión cerrada correctamente');
-        router.push('/login');
-        router.refresh();
-      }
-    } catch (error) {
-      console.error('Logout error:', error);
-      toast.error('Error al cerrar sesión');
-    }
-  };
-
-  const navItems = [
-    { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { href: '/orders', label: 'Pedidos', icon: Receipt },
-    { href: '/products', label: 'Productos', icon: Package },
-  ];
+export default function Header() {
+  const { user, logout } = useAuth()
+  const { getCartItemsCount } = useCart()
+  const cartCount = getCartItemsCount()
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
-      <div className="container mx-auto px-4">
-        <div className="flex h-16 items-center justify-between">
-          {/* Logo */}
-          <Link href="/dashboard" className="flex items-center space-x-2">
-            <div className="flex items-center justify-center w-10 h-10 bg-gradient-to-br from-orange-500 to-amber-600 rounded-full">
-              <Coffee className="w-6 h-6 text-white" />
+    <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+      <div className="container mx-auto px-4 py-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <Coffee className="h-6 w-6 text-primary" />
             </div>
-            <span className="hidden sm:inline-block font-bold text-lg">
-              Admin Panel
-            </span>
-          </Link>
+            <div>
+              <h1 className="text-xl font-bold">CafeteriaUni</h1>
+              <p className="text-xs text-muted-foreground">
+                {user?.role === "admin" ? "Panel Administrativo" : "Sistema de Pedidos"}
+              </p>
+            </div>
+          </div>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-6">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center space-x-2 px-3 py-2 rounded-lg transition-colors ${
-                    isActive
-                      ? 'bg-orange-100 text-orange-600 font-medium'
-                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Right Section */}
-          <div className="flex items-center space-x-4">
-            {/* User Menu - Desktop */}
-            <div className="hidden md:flex items-center space-x-3">
-              <div className="text-right">
-                <p className="text-sm font-medium text-gray-700">{user.name}</p>
-                <p className="text-xs text-gray-500">Administrador</p>
+          <div className="flex items-center gap-4">
+            {user?.role === "user" && cartCount > 0 && (
+              <div className="flex items-center gap-2">
+                <div className="relative">
+                  <ShoppingCart className="h-5 w-5 text-muted-foreground" />
+                  <Badge
+                    variant="destructive"
+                    className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs"
+                  >
+                    {cartCount}
+                  </Badge>
+                </div>
               </div>
-              <button
-                onClick={handleLogout}
-                className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
-                title="Cerrar sesión"
-              >
-                <LogOut className="w-5 h-5" />
-              </button>
-            </div>
+            )}
 
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              {isMobileMenuOpen ? (
-                <X className="w-6 h-6" />
-              ) : (
-                <Menu className="w-6 h-6" />
-              )}
-            </button>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
+                  <User className="h-4 w-4 text-primary" />
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-medium">{user?.name}</div>
+                  <div className="text-xs text-muted-foreground capitalize">
+                    {user?.role === "admin" ? "Administrador" : "Usuario"}
+                  </div>
+                </div>
+              </div>
+
+              <Button variant="outline" size="sm" onClick={logout}>
+                <LogOut className="h-4 w-4 mr-2" />
+                Salir
+              </Button>
+            </div>
           </div>
         </div>
-
-        {/* Mobile Menu */}
-        {isMobileMenuOpen && (
-          <div className="md:hidden border-t py-4 space-y-2">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
-                    isActive
-                      ? 'bg-orange-100 text-orange-600 font-medium'
-                      : 'text-gray-600 hover:bg-gray-100'
-                  }`}
-                >
-                  <Icon className="w-5 h-5" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-            <div className="border-t pt-4 mt-4">
-              <div className="px-4 py-2 text-sm">
-                <p className="font-medium text-gray-700">{user.name}</p>
-                <p className="text-xs text-gray-500">Administrador</p>
-              </div>
-              <button
-                onClick={handleLogout}
-                className="flex items-center space-x-3 px-4 py-3 w-full text-left text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
-              >
-                <LogOut className="w-5 h-5" />
-                <span>Cerrar sesión</span>
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     </header>
-  );
+  )
 }

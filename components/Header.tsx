@@ -1,186 +1,96 @@
-'use client';
-import React from 'react';
-import { useAuth } from '../contexts/AuthContext';
-import { useCart } from '../contexts/CartContext';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { 
-  Coffee, 
-  ShoppingCart, 
-  User, 
-  LogOut, 
-  Settings,
-  Bell,
-  Menu 
-} from 'lucide-react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+"use client"
+
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { authService } from "@/lib/auth"
+import { storageService } from "@/lib/storage"
+import { Coffee, LogOut, User, ShoppingCart } from "lucide-react"
+import { useState, useEffect } from "react"
 
 interface HeaderProps {
-  onCartClick?: () => void;
-  onMenuClick?: () => void;
-  currentPage?: string;
-  onNavigate?: (page: string) => void;
+  onLogout: () => void
 }
 
-const Header: React.FC<HeaderProps> = ({ 
-  onCartClick, 
-  onMenuClick, 
-  currentPage = 'menu',
-  onNavigate 
-}) => {
-  const { user, logout } = useAuth();
-  const { getCartItemsCount } = useCart();
-  const cartItemsCount = getCartItemsCount();
+export function Header({ onLogout }: HeaderProps) {
+  const [cartCount, setCartCount] = useState(0)
+  const currentUser = authService.getCurrentUser()
 
-  const isAdmin = user?.role === 'admin';
+  useEffect(() => {
+    const updateCartCount = () => {
+      const cart = storageService.getCart()
+      const count = cart.reduce((sum, item) => sum + item.quantity, 0)
+      setCartCount(count)
+    }
 
-  const navigationItems = isAdmin 
-    ? [
-        { id: 'dashboard', label: 'Dashboard', icon: Settings },
-        { id: 'products', label: 'Productos', icon: Coffee },
-        { id: 'orders', label: 'Pedidos', icon: ShoppingCart },
-      ]
-    : [
-        { id: 'menu', label: 'Menú', icon: Coffee },
-        { id: 'orders', label: 'Mis Pedidos', icon: ShoppingCart },
-      ];
+    updateCartCount()
+
+    // Update cart count every second to keep it in sync
+    const interval = setInterval(updateCartCount, 1000)
+
+    return () => clearInterval(interval)
+  }, [])
+
+  const handleLogout = () => {
+    authService.logout()
+    onLogout()
+  }
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-sm border-b border-border shadow-soft">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo y título */}
-          <div className="flex items-center gap-4">
-            {onMenuClick && (
-              <Button variant="ghost" size="sm" onClick={onMenuClick} className="lg:hidden">
-                <Menu className="h-5 w-5" />
-              </Button>
-            )}
-            
-            <div className="flex items-center gap-3">
-              <div className="bg-gradient-primary rounded-full p-2">
-                <Coffee className="h-6 w-6 text-white" />
-              </div>
-              <div>
-                <h1 className="text-xl font-bold text-foreground">
-                  Snackify
-                </h1>
-                <p className="text-xs text-muted-foreground hidden sm:block">
-                  {isAdmin ? 'Panel Administrativo' : 'Pide y disfruta'}
-                </p>
-              </div>
+    <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+      <div className="container mx-auto px-4 py-3">
+        <div className="flex items-center justify-between">
+          {/* Logo */}
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <Coffee className="h-6 w-6 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold">CafeteriaUni</h1>
+              <p className="text-xs text-muted-foreground">
+                {currentUser?.role === "admin" ? "Panel Administrativo" : "Sistema de Pedidos"}
+              </p>
             </div>
           </div>
 
-          {/* Navegación central - solo desktop */}
-          <nav className="hidden lg:flex items-center gap-1">
-            {navigationItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = currentPage === item.id;
-              
-              return (
-                <Button
-                  key={item.id}
-                  variant={isActive ? "default" : "ghost"}
-                  className={`gap-2 ${isActive ? 'bg-gradient-primary text-white' : ''}`}
-                  onClick={() => onNavigate?.(item.id)}
-                >
-                  <Icon className="h-4 w-4" />
-                  {item.label}
-                </Button>
-              );
-            })}
-          </nav>
-
-          {/* Acciones del usuario */}
-          <div className="flex items-center gap-3">
-            {/* Notificaciones */}
-            <Button variant="ghost" size="sm" className="relative">
-              <Bell className="h-5 w-5" />
-              <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs bg-warning">
-                2
-              </Badge>
-            </Button>
-
-            {/* Carrito - solo para usuarios */}
-            {!isAdmin && onCartClick && (
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                onClick={onCartClick}
-                className="relative"
-              >
-                <ShoppingCart className="h-5 w-5" />
-                {cartItemsCount > 0 && (
-                  <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs bg-primary">
-                    {cartItemsCount}
+          {/* User Info and Actions */}
+          <div className="flex items-center gap-4">
+            {/* Cart indicator for users */}
+            {currentUser?.role === "user" && cartCount > 0 && (
+              <div className="flex items-center gap-2">
+                <div className="relative">
+                  <ShoppingCart className="h-5 w-5 text-muted-foreground" />
+                  <Badge
+                    variant="destructive"
+                    className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs"
+                  >
+                    {cartCount}
                   </Badge>
-                )}
-              </Button>
+                </div>
+              </div>
             )}
 
-            {/* Menú del usuario */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="gap-2">
-                  <div className="bg-gradient-primary rounded-full p-1.5">
-                    <User className="h-4 w-4 text-white" />
-                  </div>
-                  <div className="hidden sm:block text-left">
-                    <p className="text-sm font-medium">{user?.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {isAdmin ? 'Administrador' : 'Estudiante'}
-                    </p>
-                  </div>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel>
-                  <div>
-                    <p className="font-medium">{user?.name}</p>
-                    <p className="text-sm text-muted-foreground">{user?.email}</p>
-                  </div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                
-                {/* Navegación móvil */}
-                <div className="lg:hidden">
-                  {navigationItems.map((item) => {
-                    const Icon = item.icon;
-                    const isActive = currentPage === item.id;
-                    
-                    return (
-                      <DropdownMenuItem
-                        key={item.id}
-                        onClick={() => onNavigate?.(item.id)}
-                        className={isActive ? 'bg-muted' : ''}
-                      >
-                        <Icon className="h-4 w-4 mr-2" />
-                        {item.label}
-                      </DropdownMenuItem>
-                    );
-                  })}
-                  <DropdownMenuSeparator />
+            {/* User info */}
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
+                  <User className="h-4 w-4 text-primary" />
                 </div>
+                <div className="text-right">
+                  <div className="text-sm font-medium">{currentUser?.name}</div>
+                  <div className="text-xs text-muted-foreground capitalize">
+                    {currentUser?.role === "admin" ? "Administrador" : "Usuario"}
+                  </div>
+                </div>
+              </div>
 
-                <DropdownMenuItem onClick={logout} className="text-destructive">
-                  <LogOut className="h-4 w-4 mr-2" />
-                  Cerrar Sesión
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+              <Button variant="outline" size="sm" onClick={handleLogout}>
+                <LogOut className="h-4 w-4 mr-2" />
+                Salir
+              </Button>
+            </div>
           </div>
         </div>
       </div>
     </header>
-  );
-};
-
-export default Header;
+  )
+}

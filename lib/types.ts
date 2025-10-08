@@ -1,9 +1,31 @@
 export interface User {
-    id: string
-    email: string
-    name: string
-    role: 'admin' | 'user'
+  id: string
+  name: string
+  email: string
+  role: 'user' | 'admin'
+  studentId?: string
+  faculty?: string
+  status: 'active' | 'inactive'
+  createdAt: string
+  lastLogin?: string
+  totalOrders?: number
+  
+  // Nuevos campos
+  gradeLevel?: 'primaria' | 'secundaria' | 'graduado'
+  gradeNumber?: number
+  unpaidOrders?: number
+  pendingAmount?: number
+  unpaidOrdersList?: UnpaidOrder[]
 }
+
+export interface UnpaidOrder {
+  id: string
+  date: string
+  items: string[]
+  amount: number
+  daysPending: number
+}
+
 
 export interface Product {
     id: string
