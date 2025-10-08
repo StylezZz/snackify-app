@@ -1,5 +1,5 @@
+'use client';
 import React, { useState, useMemo } from 'react';
-import { Product } from '@/lib/types';
 import ProductCard from './ProductCard';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -24,7 +24,7 @@ const UserMenu = () => {
 
   // Filtrar y ordenar productos
   const filteredProducts = useMemo(() => {
-    let filtered = mockProducts.filter(product => {
+    const filtered = mockProducts.filter(product => {
       const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                            product.description.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = selectedCategory === 'all' || product.category === selectedCategory;

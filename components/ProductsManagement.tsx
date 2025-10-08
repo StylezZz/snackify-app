@@ -22,7 +22,6 @@ import {
   ImageIcon
 } from 'lucide-react';
 import { mockProducts, formatPrice, generateId } from '../data/mockData';
-import ProductCard from './ProductCard';
 import { toast } from 'sonner';
 
 const ProductsManagement = () => {

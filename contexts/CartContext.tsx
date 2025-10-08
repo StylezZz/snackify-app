@@ -1,6 +1,8 @@
+'use client';
+
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { CartItem, Product } from '@/lib/types';
-import { toast} from 'sonner';
+import { toast } from 'sonner';
 
 interface CartContextType {
   items: CartItem[];
@@ -24,23 +26,35 @@ export const useCart = () => {
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [isInitialized, setIsInitialized] = useState(false);
 
-  // Cargar carrito desde localStorage al inicializar
+  // Cargar carrito desde localStorage al inicializar (solo en cliente)
   useEffect(() => {
-    const savedCart = localStorage.getItem('cart_items');
-    if (savedCart) {
-      setItems(JSON.parse(savedCart));
+    if (typeof window !== 'undefined') {
+      const savedCart = localStorage.getItem('cart_items');
+      if (savedCart) {
+        try {
+          setItems(JSON.parse(savedCart));
+        } catch (error) {
+          console.error('Error loading cart:', error);
+        }
+      }
+      setIsInitialized(true);
     }
   }, []);
 
   // Guardar carrito en localStorage cuando cambie
   useEffect(() => {
-    localStorage.setItem('cart_items', JSON.stringify(items));
-  }, [items]);
+    if (isInitialized && typeof window !== 'undefined') {
+      localStorage.setItem('cart_items', JSON.stringify(items));
+    }
+  }, [items, isInitialized]);
 
   const addItem = (product: Product, quantity = 1, notes?: string) => {
     if (!product.available) {
-      toast("El producto no está disponible");
+      toast.error('Producto no disponible', {
+        description: 'Este producto no está disponible en este momento'
+      });
       return;
     }
 
@@ -60,18 +74,17 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     });
 
-    toast("Producto agregado",
-      {
-        description: `${product.name} fue agregado al carrito`,
-      });
+    toast.success('Producto agregado', {
+      description: `${product.name} fue agregado al carrito`
+    });
   };
 
   const removeItem = (productId: string) => {
     setItems(prevItems => prevItems.filter(item => item.product.id !== productId));
     
-    toast("Producto eliminado",
-      { description: "El producto fue eliminado del carrito" }
-    );
+    toast.success('Producto eliminado', {
+      description: 'El producto fue eliminado del carrito'
+    });
   };
 
   const updateQuantity = (productId: string, quantity: number) => {
@@ -91,8 +104,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const clearCart = () => {
     setItems([]);
-    toast("Carrito vaciado", {
-      description: "Todos los productos fueron eliminados del carrito",
+    toast.success('Carrito vaciado', {
+      description: 'Todos los productos fueron eliminados del carrito'
     });
   };
 

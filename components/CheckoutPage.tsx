@@ -1,26 +1,27 @@
-import React, { useState } from 'react';
-import { useCart } from '../contexts/CartContext';
-import { useOrders } from '../contexts/OrderContext';
-import { useAuth } from '../contexts/AuthContext';
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Separator } from '@/components/ui/separator';
-import { 
-  CreditCard, 
-  Banknote, 
-  GraduationCap, 
-  Clock, 
-  CheckCircle,
-  ArrowLeft,
-  Calendar
-} from 'lucide-react';
-import { formatPrice, generateId } from '../data/mockData';
+import { Textarea } from '@/components/ui/textarea';
 import { PaymentData } from '@/lib/types';
+import {
+  ArrowLeft,
+  Banknote,
+  Calendar,
+  CheckCircle,
+  Clock,
+  CreditCard,
+  GraduationCap
+} from 'lucide-react';
+import React, { useState } from 'react';
 import { toast } from 'sonner';
+import { useAuth } from '../contexts/AuthContext';
+import { useCart } from '../contexts/CartContext';
+import { useOrders } from '../contexts/OrderContext';
+import { formatPrice } from '../data/mockData';
 
 interface CheckoutPageProps {
   onBack: () => void;
@@ -55,8 +56,6 @@ const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onSuccess }) => {
   const generateTimeSlots = () => {
     const slots = [];
     const now = new Date();
-    const currentHour = now.getHours();
-    const currentMinute = now.getMinutes();
     
     // Añadir tiempo de preparación estimado
     const startTime = new Date(now.getTime() + (estimatedTime + 5) * 60000);
@@ -129,6 +128,7 @@ const CheckoutPage: React.FC<CheckoutPageProps> = ({ onBack, onSuccess }) => {
 
       onSuccess(order.id);
     } catch (error) {
+      console.error('Checkout error:', error);
       toast( "Error en el pago",
         {
           description: "Hubo un problema procesando tu pago. Intenta nuevamente.",

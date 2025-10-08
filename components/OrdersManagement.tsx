@@ -25,7 +25,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { formatPrice, formatDate, getRelativeTime } from '../data/mockData';
+import { formatPrice, getRelativeTime } from '../data/mockData';
 
 const OrdersManagement = () => {
   const { orders, updateOrderStatus } = useOrders();

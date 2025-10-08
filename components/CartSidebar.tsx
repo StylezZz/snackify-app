@@ -1,227 +1,162 @@
-import React, { useState } from 'react';
-import { useCart } from '../contexts/CartContext';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { Separator } from '@/components/ui/separator';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { 
-  ShoppingCart, 
-  Plus, 
-  Minus, 
-  Trash2, 
-  CreditCard,
-  Clock,
-  X
-} from 'lucide-react';
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { X, Plus, Minus, Trash2, ShoppingBag } from 'lucide-react';
+import { useCart } from '@/contexts/CartContext';
 import { formatPrice } from '@/data/mockData';
 
 interface CartSidebarProps {
   isOpen: boolean;
   onClose: () => void;
-  onCheckout: () => void;
 }
 
-const CartSidebar: React.FC<CartSidebarProps> = ({ isOpen, onClose, onCheckout }) => {
-  const { items, updateQuantity, removeItem, clearCart, getCartTotal, getCartItemsCount } = useCart();
-  const [promoCode, setPromoCode] = useState('');
+export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
+  const router = useRouter();
+  const { items, removeItem, updateQuantity, getCartTotal, clearCart } = useCart();
 
-  const totalItems = getCartItemsCount();
-  const subtotal = getCartTotal();
-  const tax = Math.round(subtotal * 0.19); // IVA 19%
-  const total = subtotal + tax;
-
-  const estimatedTime = items.reduce((time, item) => {
-    return Math.max(time, item.product.preparationTime);
-  }, 0);
-
-  const handleQuantityChange = (productId: string, newQuantity: number) => {
-    if (newQuantity <= 0) {
-      removeItem(productId);
-    } else {
-      updateQuantity(productId, newQuantity);
-    }
-  };
-
-  const handleApplyPromo = () => {
-    // Simulación de código promocional
-    if (promoCode.toLowerCase() === 'estudiante10') {
-      // Aplicar descuento del 10%
-      alert('¡Código aplicado! 10% de descuento para estudiantes');
-    } else if (promoCode) {
-      alert('Código promocional no válido');
-    }
+  const handleCheckout = () => {
+    onClose();
+    router.push('/checkout');
   };
 
   return (
-    <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent side="right" className="w-full sm:max-w-lg">
-        <SheetHeader>
-          <SheetTitle className="flex items-center gap-2">
-            <ShoppingCart className="h-5 w-5" />
-            Tu Carrito
-            {totalItems > 0 && (
-              <Badge variant="secondary">{totalItems} productos</Badge>
-            )}
-          </SheetTitle>
-          <SheetDescription>
-            Revisa tus productos antes de realizar el pedido
-          </SheetDescription>
-        </SheetHeader>
+    <>
+      {/* Overlay */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-50 z-40 transition-opacity"
+          onClick={onClose}
+        />
+      )}
 
-        {items.length === 0 ? (
-          // Carrito vacío
-          <div className="flex flex-col items-center justify-center h-96 text-center">
-            <ShoppingCart className="h-16 w-16 text-muted-foreground/50 mb-4" />
-            <h3 className="text-lg font-medium mb-2">Tu carrito está vacío</h3>
-            <p className="text-muted-foreground mb-4">
-              Agrega algunos productos deliciosos para comenzar
-            </p>
-            <Button onClick={onClose} variant="outline">
-              Explorar Menú
-            </Button>
+      {/* Sidebar */}
+      <div
+        className={`fixed right-0 top-0 h-full w-full sm:w-96 bg-white shadow-2xl z-50 transform transition-transform duration-300 ease-in-out ${
+          isOpen ? 'translate-x-0' : 'translate-x-full'
+        }`}
+      >
+        <div className="flex flex-col h-full">
+          {/* Header */}
+          <div className="flex items-center justify-between p-4 border-b">
+            <div className="flex items-center space-x-2">
+              <ShoppingBag className="w-5 h-5 text-orange-600" />
+              <h2 className="text-lg font-semibold">Carrito</h2>
+              <span className="bg-orange-100 text-orange-600 text-xs font-medium px-2 py-1 rounded-full">
+                {items.length}
+              </span>
+            </div>
+            <button
+              onClick={onClose}
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
-        ) : (
-          <div className="flex flex-col h-full">
-            {/* Productos en el carrito */}
-            <ScrollArea className="flex-1 -mx-6 px-6">
-              <div className="space-y-4 py-4">
+
+          {/* Cart Items */}
+          <div className="flex-1 overflow-y-auto p-4">
+            {items.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-full text-center">
+                <ShoppingBag className="w-16 h-16 text-gray-300 mb-4" />
+                <p className="text-gray-500 mb-2">Tu carrito está vacío</p>
+                <p className="text-sm text-gray-400">
+                  Agrega productos desde el menú
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
                 {items.map((item) => (
-                  <Card key={item.product.id} className="shadow-soft">
-                    <CardContent className="p-4">
-                      <div className="flex gap-3">
-                        <img
-                          src="/api/placeholder/80/80"
-                          alt={item.product.name}
-                          className="w-16 h-16 object-cover rounded-lg"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-medium text-sm leading-tight">
-                            {item.product.name}
-                          </h4>
-                          <p className="text-sm text-muted-foreground">
-                            {formatPrice(item.product.price)}
+                  <div
+                    key={item.product.id}
+                    className="bg-gray-50 rounded-lg p-3 space-y-3"
+                  >
+                    <div className="flex gap-3">
+                      <img
+                        src={item.product.image}
+                        alt={item.product.name}
+                        className="w-20 h-20 object-cover rounded-lg"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-medium text-sm truncate">
+                          {item.product.name}
+                        </h3>
+                        <p className="text-orange-600 font-semibold text-sm mt-1">
+                          {formatPrice(item.product.price)}
+                        </p>
+                        {item.notes && (
+                          <p className="text-xs text-gray-500 mt-1">
+                            Nota: {item.notes}
                           </p>
-                          {item.notes && (
-                            <p className="text-xs text-muted-foreground italic">
-                              Nota: {item.notes}
-                            </p>
-                          )}
-                          
-                          {/* Controles de cantidad */}
-                          <div className="flex items-center gap-2 mt-2">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-8 w-8 p-0"
-                              onClick={() => handleQuantityChange(item.product.id, item.quantity - 1)}
-                            >
-                              <Minus className="h-3 w-3" />
-                            </Button>
-                            <span className="font-medium px-2">{item.quantity}</span>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-8 w-8 p-0"
-                              onClick={() => handleQuantityChange(item.product.id, item.quantity + 1)}
-                            >
-                              <Plus className="h-3 w-3" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-8 w-8 p-0 text-destructive hover:text-destructive"
-                              onClick={() => removeItem(item.product.id)}
-                            >
-                              <Trash2 className="h-3 w-3" />
-                            </Button>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <p className="font-semibold text-sm">
-                            {formatPrice(item.product.price * item.quantity)}
-                          </p>
-                        </div>
+                        )}
                       </div>
-                    </CardContent>
-                  </Card>
+                      <button
+                        onClick={() => removeItem(item.product.id)}
+                        className="text-red-500 hover:text-red-700 p-1 h-fit"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    {/* Quantity Controls */}
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        <button
+                          onClick={() =>
+                            updateQuantity(item.product.id, item.quantity - 1)
+                          }
+                          className="p-1 hover:bg-gray-200 rounded transition-colors"
+                        >
+                          <Minus className="w-4 h-4" />
+                        </button>
+                        <span className="w-8 text-center font-medium">
+                          {item.quantity}
+                        </span>
+                        <button
+                          onClick={() =>
+                            updateQuantity(item.product.id, item.quantity + 1)
+                          }
+                          className="p-1 hover:bg-gray-200 rounded transition-colors"
+                        >
+                          <Plus className="w-4 h-4" />
+                        </button>
+                      </div>
+                      <span className="font-semibold">
+                        {formatPrice(item.product.price * item.quantity)}
+                      </span>
+                    </div>
+                  </div>
                 ))}
               </div>
-            </ScrollArea>
-
-            {/* Tiempo estimado */}
-            <Card className="my-4 bg-muted/50">
-              <CardContent className="p-3">
-                <div className="flex items-center gap-2 text-sm">
-                  <Clock className="h-4 w-4 text-primary" />
-                  <span className="font-medium">Tiempo estimado:</span>
-                  <Badge variant="secondary">{estimatedTime} minutos</Badge>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Código promocional */}
-            <div className="space-y-2 mb-4">
-              <div className="flex gap-2">
-                <Input
-                  placeholder="Código promocional"
-                  value={promoCode}
-                  onChange={(e) => setPromoCode(e.target.value)}
-                  className="flex-1"
-                />
-                <Button variant="outline" onClick={handleApplyPromo}>
-                  Aplicar
-                </Button>
-              </div>
-            </div>
-
-            {/* Resumen de precios */}
-            <Card className="mb-4">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg">Resumen del pedido</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span>Subtotal</span>
-                  <span>{formatPrice(subtotal)}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span>IVA (19%)</span>
-                  <span>{formatPrice(tax)}</span>
-                </div>
-                <Separator />
-                <div className="flex justify-between font-semibold">
-                  <span>Total</span>
-                  <span className="text-primary">{formatPrice(total)}</span>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Botones de acción */}
-            <div className="space-y-2">
-              <Button 
-                className="w-full bg-gradient-primary hover:opacity-90"
-                size="lg"
-                onClick={onCheckout}
-              >
-                <CreditCard className="h-4 w-4 mr-2" />
-                Proceder al Pago
-              </Button>
-              <Button 
-                variant="outline" 
-                className="w-full"
-                onClick={clearCart}
-              >
-                Vaciar Carrito
-              </Button>
-            </div>
+            )}
           </div>
-        )}
-      </SheetContent>
-    </Sheet>
-  );
-};
 
-export default CartSidebar;
+          {/* Footer */}
+          {items.length > 0 && (
+            <div className="border-t p-4 space-y-3 bg-white">
+              <div className="flex justify-between items-center text-lg font-bold">
+                <span>Total:</span>
+                <span className="text-orange-600">
+                  {formatPrice(getCartTotal())}
+                </span>
+              </div>
+
+              <button
+                onClick={clearCart}
+                className="w-full py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                Vaciar carrito
+              </button>
+
+              <button
+                onClick={handleCheckout}
+                className="w-full bg-gradient-to-r from-orange-500 to-amber-600 text-white font-semibold py-3 rounded-lg hover:from-orange-600 hover:to-amber-700 transition-all duration-200 shadow-lg hover:shadow-xl"
+              >
+                Proceder al pago
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}

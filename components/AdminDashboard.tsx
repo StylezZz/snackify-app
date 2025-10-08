@@ -1,18 +1,17 @@
-import React from 'react';
-import { useOrders } from '../contexts/OrderContext';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+'use client';
 import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { 
-  TrendingUp, 
-  ShoppingCart, 
-  Clock, 
-  DollarSign,
-  Users,
-  Coffee,
+import {
   AlertCircle,
-  CheckCircle
+  CheckCircle,
+  Clock,
+  Coffee,
+  DollarSign,
+  ShoppingCart,
+  TrendingUp
 } from 'lucide-react';
+import { useOrders } from '../contexts/OrderContext';
 import { formatPrice } from '../data/mockData';
 
 const AdminDashboard = () => {

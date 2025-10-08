@@ -1,3 +1,4 @@
+'use client';
 import React from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
@@ -69,10 +70,10 @@ const Header: React.FC<HeaderProps> = ({
               </div>
               <div>
                 <h1 className="text-xl font-bold text-foreground">
-                  Cafetería Universitaria
+                  Snackify
                 </h1>
                 <p className="text-xs text-muted-foreground hidden sm:block">
-                  {isAdmin ? 'Panel Administrativo' : 'Sistema de Pedidos'}
+                  {isAdmin ? 'Panel Administrativo' : 'Pide y disfruta'}
                 </p>
               </div>
             </div>

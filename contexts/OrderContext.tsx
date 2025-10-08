@@ -1,6 +1,8 @@
+'use client';
+
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Order, OrderSummary } from '@/lib/types';
-import { mockOrders, generateId } from '../data/mockData';
+import { mockOrders, generateId } from '@/data/mockData';
 import { toast } from 'sonner';
 
 interface OrderContextType {
@@ -35,8 +37,9 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             // Cambiar a "preparing" después de 30 segundos
             const timeDiff = Date.now() - new Date(order.createdAt).getTime();
             if (timeDiff > 30000) {
-              toast("Pedido en preparación");
-              
+              toast.success('Pedido en preparación', {
+                description: `El pedido #${order.id.slice(-6)} está siendo preparado`
+              });
               return { ...order, status: 'preparing' as const, updatedAt: new Date().toISOString() };
             }
           } else if (order.status === 'preparing') {
@@ -44,7 +47,9 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             const timeDiff = Date.now() - new Date(order.updatedAt).getTime();
             const estimatedTimeMs = (order.estimatedTime || 10) * 60 * 1000;
             if (timeDiff > estimatedTimeMs) {
-              toast( "Pedido listo");
+              toast.success('Pedido listo', {
+                description: `El pedido #${order.id.slice(-6)} está listo para recoger`
+              });
               return { ...order, status: 'ready' as const, updatedAt: new Date().toISOString() };
             }
           }
@@ -66,7 +71,9 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     setOrders(prevOrders => [newOrder, ...prevOrders]);
     
-    toast("Pedido creado exitosamente");
+    toast.success('Pedido creado exitosamente', {
+      description: `Tu pedido #${newOrder.id.slice(-6)} ha sido recibido`
+    });
 
     return newOrder;
   };
@@ -88,7 +95,9 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       cancelled: 'cancelado'
     };
 
-    toast("Estado actualizado");
+    toast.success('Estado actualizado', {
+      description: `El pedido #${orderId.slice(-6)} está ${statusMessages[status]}`
+    });
   };
 
   const getOrderById = (orderId: string): Order | undefined => {

@@ -1,5 +1,6 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { AuthProvider } from '../contexts/AuthContext';
 import { CartProvider } from '../contexts/CartContext';
@@ -14,17 +15,31 @@ import AdminDashboard from './AdminDashboard';
 import OrdersManagement from './OrdersManagement';
 import ProductsManagement from './ProductsManagement';
 import UserOrders from './UserOrders';
+import { useRouter } from 'next/navigation';
 
 type UserPage = 'menu' | 'orders' | 'checkout' | 'success';
 type AdminPage = 'dashboard' | 'orders' | 'products';
 
 const AppContent = () => {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
+  const router = useRouter();
   const [currentPage, setCurrentPage] = useState<UserPage | AdminPage>(
     user?.role === 'admin' ? 'dashboard' : 'menu'
   );
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [successOrderId, setSuccessOrderId] = useState<string>('');
+
+  useEffect(()=>{
+    if(!isLoading){
+      if(!user){
+        router.push('/login');
+      }else if(user.role === 'admin'){
+        router.push('/admin/dashboard');
+      }else{
+        router.push('/cliente/menu');
+      }
+    }
+  }, [user, isLoading, router]);
 
   const isAdmin = user?.role === 'admin';
 
@@ -55,6 +70,17 @@ const AppContent = () => {
   const handleSuccessContinue = () => {
     setCurrentPage(isAdmin ? 'dashboard' : 'orders');
   };
+
+  if(isLoading){
+    return(
+      <div className='min-h-screen flex items-center justify-center'>
+        <div className='text-center'>
+          <div className='animate-spin rounded-full h-12 w-12 border-primary mx-auto mb-4'></div>
+          <p className='text-muted-foreground'>Cargando...</p>
+        </div>
+      </div>
+    )
+  }
 
   if (!user) {
     return <LoginPage />;
@@ -104,7 +130,7 @@ const AppContent = () => {
         <CartSidebar
           isOpen={isCartOpen}
           onClose={() => setIsCartOpen(false)}
-          onCheckout={handleCheckout}
+          //onCheckout={handleCheckout}
         />
       )}
     </div>

@@ -1,11 +1,12 @@
+'use client';
 import React from 'react';
 import { Product } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Clock, Plus } from 'lucide-react';
-import { formatPrice } from '../data/mockData';
 import { useCart } from '../contexts/CartContext';
+import { toast } from 'sonner';
 import cafeAmericano from '@/public/img/cafe-americano.jpg';
 import cappuccino from '@/public/img/cappuccino.jpg';
 import smoothieFresa from '@/public/img/smoothie-fresa.jpg';
@@ -36,16 +37,22 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, showAddButton = true
 
   const getCategoryColor = (category: string) => {
     const colors = {
-      bebidas: 'bg-blue-100 text-blue-800',
-      comidas: 'bg-green-100 text-green-800',
-      postres: 'bg-pink-100 text-pink-800',
-      snacks: 'bg-yellow-100 text-yellow-800'
+      bebidas: 'bg-blue-100 text-blue-800 border-blue-200',
+      comidas: 'bg-green-100 text-green-800 border-green-200',
+      postres: 'bg-pink-100 text-pink-800 border-pink-200',
+      snacks: 'bg-yellow-100 text-yellow-800 border-yellow-200'
     };
     return colors[category as keyof typeof colors] || 'bg-secondary';
   };
 
+  const formatPrice = (price: number) => {
+    return `S/. ${(price / 100).toFixed(2)}`;
+  };
+
   const handleAddToCart = () => {
-    addItem(product, 1);
+    // pass the full product so addItem receives a Product (matches its parameter type)
+    addItem(product);
+    toast.success(`${product.name} agregado al carrito`);
   };
 
   return (
