@@ -97,9 +97,9 @@ export function WeeklyMenuManagement() {
     storageService.saveWeeklyMenu(weeklyMenu)
     setHasChanges(false)
 
-    // Update product availability based on current day
-    const today = new Date().toLocaleDateString("en-US", { weekday: "lowercase" })
-    const todayKey = DAYS_OF_WEEK.find((d) => d.label.toLowerCase().includes(today))?.key || "monday"
+    // Update product availability based on current day (map Date.getDay to Monday-first index)
+    const todayIndex = (new Date().getDay() + 6) % 7 // convert Sunday=0..Saturday=6 to Monday=0..Sunday=6
+    const todayKey = DAYS_OF_WEEK[todayIndex]?.key || "monday"
     const availableToday = weeklyMenu[todayKey] || []
 
     const updatedProducts = products.map((product) => ({
@@ -158,7 +158,7 @@ export function WeeklyMenuManagement() {
         <Card className="border-yellow-200 bg-yellow-50 dark:border-yellow-800 dark:bg-yellow-950">
           <CardContent className="pt-4">
             <p className="text-sm text-yellow-800 dark:text-yellow-200">
-              Tienes cambios sin guardar. No olvides hacer clic en "Guardar Cambios" para aplicar la configuración.
+              Tienes cambios sin guardar. No olvides hacer clic en (Guardar Cambios) para aplicar la configuración.
             </p>
           </CardContent>
         </Card>

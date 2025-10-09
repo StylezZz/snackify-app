@@ -1,8 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { useCart } from '@/contexts/CartContext';
-import Header from '@/components/Header';
+import { Header } from "@/components/Header"
 import UserMenu from '@/components/UserMenu';
 import CartSidebar from '@/components/CartSidebar';
 import CheckoutPage from '@/components/CheckoutPage';
@@ -17,15 +16,6 @@ export default function ClientePage() {
   const [currentPage, setCurrentPage] = useState<ClientePage>('menu');
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [successOrderId, setSuccessOrderId] = useState<string>('');
-
-  const handleNavigation = (page: string) => {
-    setCurrentPage(page as ClientePage);
-    setIsCartOpen(false);
-  };
-
-  const handleCartClick = () => {
-    setIsCartOpen(true);
-  };
 
   const handleCheckout = () => {
     setIsCartOpen(false);
@@ -75,9 +65,7 @@ export default function ClientePage() {
     <div className="min-h-screen bg-background">
       {/* Header de navegación */}
       <Header
-        currentPage={currentPage}
-        onNavigate={handleNavigation}
-        onCartClick={handleCartClick}
+        onLogout={() => {}}
       />
 
       {/* Contenido principal */}
@@ -102,7 +90,6 @@ export default function ClientePage() {
       <CartSidebar
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
-        onCheckout={handleCheckout}
       />
     </div>
   );
