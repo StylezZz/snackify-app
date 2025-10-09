@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import { LoginForm } from "@/components/login-form"
 import { AdminDashboard } from "@/components/admin/AdminDashboard"
 import { UserDashboard } from "@/components/user/user-dashboard"
-import { Header } from "@/components/header"
+import { Header } from "@/components/Header"
 import { authService } from "@/lib/auth"
 
 export default function Home() {
