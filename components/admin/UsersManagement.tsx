@@ -115,7 +115,7 @@ export function UsersManagement() {
     })
   }
 
-  const handleUpdateStatus = (userId: string, status: User["accountStatus"]) => {
+  const handleUpdateStatus = (userId: string, status: "active" | "suspended" | "inactive") => {
     storageService.updateUserStatus(userId, status)
     loadUsers()
   }
@@ -159,9 +159,10 @@ export function UsersManagement() {
     reader.onload = (e) => {
       const text = e.target?.result as string
       const lines = text.split("\n")
-      const headers = lines[0].split(",")
+      // Skip header line
+      lines.shift()
 
-      for (let i = 1; i < lines.length; i++) {
+      for (let i = 0; i < lines.length; i++) {
         const values = lines[i].split(",")
         if (values.length < 3) continue
 
@@ -190,7 +191,7 @@ export function UsersManagement() {
     reader.readAsText(file)
   }
 
-  const getStatusBadge = (status?: User["accountStatus"]) => {
+  const getStatusBadge = (status?: "active" | "suspended" | "inactive") => {
     switch (status) {
       case "active":
         return <Badge className="bg-success text-success-foreground">Activo</Badge>
@@ -203,7 +204,7 @@ export function UsersManagement() {
     }
   }
 
-  const getAccountTypeBadge = (type?: User["accountType"]) => {
+  const getAccountTypeBadge = (type?: "regular" | "credit") => {
     return type === "credit" ? (
       <Badge variant="outline" className="border-primary text-primary">
         Cuenta Fiada

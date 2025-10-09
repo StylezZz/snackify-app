@@ -4,6 +4,15 @@ export interface User {
   name: string
   role: "admin" | "user"
   avatar?: string
+  // Campos adicionales para gestión de usuarios
+  studentId?: string
+  phone?: string
+  institution?: string
+  accountType?: "regular" | "credit"
+  accountStatus?: "active" | "suspended" | "inactive"
+  enrollmentDate?: string
+  creditLimit?: number
+  currentDebt?: number
 }
 
 export interface Product {
@@ -45,6 +54,7 @@ export interface Order {
   estimatedReady: string
   orderConfig?: OrderConfig
   specialInstructions?: string
+  paymentStatus?: "paid" | "credit" | "pending"
 }
 
 export interface OrderItem {

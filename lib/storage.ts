@@ -159,7 +159,7 @@ export class StorageService {
     }
   }
 
-  updateUserStatus(userId: string, status: User["accountStatus"]): void {
+  updateUserStatus(userId: string, status: "active" | "suspended" | "inactive"): void {
     const users = this.getUsers()
     const user = users.find((u) => u.id === userId)
     if (user) {
