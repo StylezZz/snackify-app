@@ -6,19 +6,25 @@ export const mockUsers: User[] = [
     id: '1',
     email: 'admin@cafeteria.edu',
     name: 'María González',
-    role: 'admin'
+    role: 'admin',
+    status: 'active',
+    createdAt: '2024-01-15T09:00:00Z'
   },
   {
     id: '2',
     email: 'juan.perez@estudiante.edu',
     name: 'Juan Pérez',
-    role: 'user'
+    role: 'user',
+    status: 'active',
+    createdAt: '2024-01-10T08:00:00Z'
   },
   {
     id: '3',
     email: 'ana.silva@estudiante.edu',
     name: 'Ana Silva',
-    role: 'user'
+    role: 'user',
+    status: 'active',
+    createdAt: '2024-01-12T09:30:00Z'
   }
 ];
 
