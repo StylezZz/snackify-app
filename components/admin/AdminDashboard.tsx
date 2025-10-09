@@ -235,7 +235,7 @@ export function AdminDashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Button className="w-full" variant="outline">
+            <Button className="w-full">
               Ver Reportes
             </Button>
           </CardContent>
@@ -245,15 +245,15 @@ export function AdminDashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Settings className="h-5 w-5" />
-              Configuración
+              Gestión de Almmuerzos de la semana
             </CardTitle>
             <CardDescription>
-              Configuraciones del sistema
+              Configura opciones y precios, así como las opciones
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Button className="w-full" variant="outline">
-              Configurar
+            <Button className="w-full" onClick={() => window.location.href = '/admin/weekly-menu'}>
+              Gestionar Almuerzos
             </Button>
           </CardContent>
         </Card>

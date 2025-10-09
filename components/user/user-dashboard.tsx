@@ -16,9 +16,11 @@ export function UserDashboard() {
   const [orders, setOrders] = useState<Order[]>([])
   const [products, setProducts] = useState<Product[]>([])
   const [cart, setCart] = useState<{ productId: string; quantity: number; notes?: string }[]>([])
+  const [cartRefreshTrigger, setCartRefreshTrigger] = useState(0) // Added refresh trigger
   const currentUser = authService.getCurrentUser()
 
   useEffect(() => {
+    console.log("[v0] UserDashboard mounted, loading initial data")
     setOrders(storageService.getOrders())
     setProducts(storageService.getProducts())
     setCart(storageService.getCart())
@@ -66,6 +68,14 @@ export function UserDashboard() {
       hour: "2-digit",
       minute: "2-digit",
     })
+  }
+
+  const handleCartUpdate = () => {
+    console.log("[v0] Cart update triggered")
+    const updatedCart = storageService.getCart()
+    console.log("[v0] Updated cart from storage:", updatedCart)
+    setCart(updatedCart)
+    setCartRefreshTrigger((prev) => prev + 1)
   }
 
   return (
@@ -162,11 +172,11 @@ export function UserDashboard() {
         </TabsList>
 
         <TabsContent value="menu">
-          <MenuBrowser onCartUpdate={() => setCart(storageService.getCart())} />
+          <MenuBrowser onCartUpdate={handleCartUpdate} />
         </TabsContent>
 
         <TabsContent value="cart">
-          <ShoppingCartComponent onCartUpdate={() => setCart(storageService.getCart())} />
+          <ShoppingCartComponent onCartUpdate={handleCartUpdate} refreshTrigger={cartRefreshTrigger} />
         </TabsContent>
 
         <TabsContent value="history">

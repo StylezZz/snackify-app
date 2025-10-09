@@ -26,9 +26,10 @@ import { OrderConfiguration } from "@/components/order-configuration"
 
 interface ShoppingCartProps {
   onCartUpdate: () => void
+  refreshTrigger?: number
 }
 
-export function ShoppingCartComponent({ onCartUpdate }: ShoppingCartProps) {
+export function ShoppingCartComponent({ onCartUpdate, refreshTrigger }: ShoppingCartProps) {
   const [cart, setCart] = useState<{ productId: string; quantity: number; notes?: string }[]>([])
   const [products, setProducts] = useState<Product[]>([])
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false)
@@ -44,6 +45,12 @@ export function ShoppingCartComponent({ onCartUpdate }: ShoppingCartProps) {
     setCart(storageService.getCart())
     setProducts(storageService.getProducts())
   }, [])
+
+  useEffect(() => {
+    if (refreshTrigger) {
+      setCart(storageService.getCart())
+    }
+  }, [refreshTrigger])
 
   const updateQuantity = (productId: string, newQuantity: number) => {
     const updatedCart = cart
